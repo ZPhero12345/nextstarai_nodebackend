@@ -1,0 +1,345 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model ai_analysis {
+  id               Int       @id @default(autoincrement())
+  player_id        String?   @db.VarChar(50)
+  overall_score    Int?
+  strengths        String?   @db.Text
+  weakness         String?   @db.Text
+  recommended_role String?   @db.VarChar(100)
+  market_value     BigInt?
+  summary_report   String?   @db.Text
+  create_at        DateTime? @db.DateTime(0)
+  players          players?  @relation(fields: [player_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "ai_analysis_ibfk_1")
+
+  @@index([player_id], map: "player_id")
+}
+
+model merged_players_attributes_new {
+  id                                     Int     @id @default(autoincrement())
+  players                                String? @db.VarChar(50)
+  players_attributes_pace                Int?
+  players_attributes_acceleration        Int?
+  players_attributes_work_rate           Int?
+  players_attributes_stamina             Int?
+  players_raw_stats_max_speed_kmh        Float?
+  players_raw_stats_max_acceleration     Float?
+  players_raw_stats_avg_speed_kmh        Float?
+  players_raw_stats_sprint_percentage    Float?
+  players_raw_stats_stamina_percentage   Float?
+  players_raw_stats_total_distance_m     Float?
+  players_raw_stats_sprint_time_seconds  Float?
+  players_raw_stats_jump_count           Int?
+  players_raw_stats_total_frames_tracked Int?
+  players_raw_stats_clips_appeared       String? @db.VarChar(2048)
+  players_raw_stats_clips_count          Int?
+}
+
+model model1_attributes {
+  id                   Int       @id @default(autoincrement())
+  player_id            String?   @db.VarChar(50)
+  avg_speed_kmh        Float?    @db.Float
+  max_speed_kmh        Float?    @db.Float
+  sprint_speed_kmh     Float?    @db.Float
+  total_distance_m     Float?    @db.Float
+  stamina_percentage   Float?    @db.Float
+  acceleration         Float?    @db.Float
+  deceleration         Float?    @db.Float
+  agility_score        Float?    @db.Float
+  jump_count           Int?
+  normalized_attribute Json?
+  create_at            DateTime? @db.DateTime(0)
+  players              players?  @relation(fields: [player_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "model1_attributes_ibfk_1")
+
+  @@index([player_id], map: "player_id")
+}
+
+model model2_feature_fusios {
+  id                Int       @id @default(autoincrement())
+  player_id         String?   @db.VarChar(50)
+  fused_features    Json?
+  model1_source     Json?
+  stats_source      Json?
+  attributes_source Json?
+  created_at        DateTime? @db.DateTime(0)
+  players           players?  @relation(fields: [player_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "model2_feature_fusios_ibfk_1")
+
+  @@index([player_id], map: "player_id")
+}
+
+model model2_results {
+  id                   Int       @id @default(autoincrement())
+  player_id            String?   @db.VarChar(50)
+  recommended_position String?   @db.VarChar(50)
+  secondary_position   String?   @db.VarChar(50)
+  potential_score      Int?
+  behavior_cluster     String?   @db.VarChar(100)
+  explainability       Json?
+  model_version        String?   @db.VarChar(50)
+  create_at            DateTime? @db.DateTime(0)
+  players              players?  @relation(fields: [player_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "model2_results_ibfk_1")
+
+  @@index([player_id], map: "player_id")
+}
+
+model player_stats {
+  id             Int       @id @default(autoincrement())
+  player_id      String?   @db.VarChar(50)
+  season         String?   @db.VarChar(20)
+  appearances    Int?
+  goals          Int?
+  assists        Int?
+  minutes_played Int?
+  rating         Float?    @db.Float
+  key_passes     Int?
+  create_at      DateTime? @db.DateTime(0)
+  update_at      DateTime? @db.DateTime(0)
+  players        players?  @relation(fields: [player_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "player_stats_ibfk_1")
+
+  @@index([player_id], map: "player_id")
+}
+
+model players {
+  id                    String                  @id @db.VarChar(50)
+  name                  String?                 @db.VarChar(255)
+  team                  String?                 @db.VarChar(255)
+  position              String?                 @db.VarChar(50)
+  age                   Int?
+  nationality           String?                 @db.VarChar(100)
+  height_cm             Int?
+  weight_kg             Int?
+  preferred_foot        String?                 @db.VarChar(20)
+  photo                 String?                 @db.VarChar(255)
+  create_at             DateTime?               @db.DateTime(0)
+  update_at             DateTime?               @db.DateTime(0)
+  ai_analysis           ai_analysis[]
+  model1_attributes     model1_attributes[]
+  model2_feature_fusios model2_feature_fusios[]
+  model2_results        model2_results[]
+  player_stats          player_stats[]
+}
+
+model players_datathreep_new {
+  id                         Int     @id @default(autoincrement())
+  Rk                         Int?
+  Player                     String? @db.VarChar(50)
+  Nation                     String? @db.VarChar(50)
+  Pos                        String? @db.VarChar(50)
+  Squad                      String? @db.VarChar(50)
+  Comp                       String? @db.VarChar(50)
+  Age                        Int?
+  Born                       Int?
+  MP                         Int?
+  Starts                     Int?
+  Min                        Int?
+  s                          Float?
+  Gls                        Int?
+  Ast                        Int?
+  GplusA                     Int?
+  GminusPK                   Int?
+  PK                         Int?
+  PKatt                      Int?
+  CrdY                       Int?
+  CrdR                       Int?
+  xG                         Float?
+  npxG                       Float?
+  xAG                        Float?
+  npxGplusxAG                Float?
+  PrgC                       Int?
+  PrgP                       Int?
+  PrgR                       Int?
+  GplusAminusPK              Float?
+  xGplusxAG                  Float?
+  Rk_stats_shooting          Int?
+  Nation_stats_shooting      String? @db.VarChar(50)
+  Pos_stats_shooting         String? @db.VarChar(50)
+  Comp_stats_shooting        String? @db.VarChar(50)
+  Age_stats_shooting         Int?
+  Born_stats_shooting        Int?
+  s_stats_shooting           Float?
+  Gls_stats_shooting         Int?
+  Sh                         Int?
+  SoT                        Int?
+  SoT_                       Float?
+  Sh_s                       Float?
+  SoT_s                      Float?
+  G_Sh                       Float?
+  G_SoT                      Float?
+  Dist                       Float?
+  FK                         Int?
+  PK_stats_shooting          Int?
+  PKatt_stats_shooting       Int?
+  xG_stats_shooting          Float?
+  npxG_stats_shooting        Float?
+  npxG_Sh                    Float?
+  G_xG                       Float?
+  np_G_xG                    Float?
+  Rk_stats_passing           Int?
+  Nation_stats_passing       String? @db.VarChar(50)
+  Pos_stats_passing          String? @db.VarChar(50)
+  Comp_stats_passing         String? @db.VarChar(50)
+  Age_stats_passing          Int?
+  Born_stats_passing         Int?
+  s_stats_passing            Float?
+  Cmp                        Int?
+  Att                        Int?
+  Cmp_                       Float?
+  TotDist                    Int?
+  PrgDist                    Int?
+  Ast_stats_passing          Int?
+  xAG_stats_passing          Float?
+  xA                         Float?
+  A_xAG                      Float?
+  KP                         Int?
+  One_Question               Int?
+  PPA                        Int?
+  CrsPA                      Int?
+  PrgP_stats_passing         Int?
+  Rk_stats_passing_types     Int?
+  Nation_stats_passing_types String? @db.VarChar(50)
+  Pos_stats_passing_types    String? @db.VarChar(50)
+  Comp_stats_passing_types   String? @db.VarChar(50)
+  Age_stats_passing_types    Int?
+  Born_stats_passing_types   Int?
+  s_stats_passing_types      Float?  @map("90s_stats_passing_types")
+  Att_stats_passing_types    Int?
+  Live                       Int?
+  Dead                       Int?
+  FK_stats_passing_types     Int?
+  TB                         Int?
+  Sw                         Int?
+  Crs                        Int?
+  TI                         Int?
+  CK                         Int?
+  In                         Int?
+  Out                        Int?
+  Str                        Int?
+  Cmp_stats_passing_types    Int?
+  Off                        Int?
+  Blocks                     Int?
+  Rk_stats_gca               Int?
+  Nation_stats_gca           String? @db.VarChar(50)
+  Pos_stats_gca              String? @db.VarChar(50)
+  Comp_stats_gca             String? @db.VarChar(50)
+  Age_stats_gca              Int?
+  Born_stats_gca             Int?
+  s_stats_gca                Float?
+  SCA                        Int?
+  SCAs                       Float?
+  PassLive                   Int?
+  PassDead                   Int?
+  TO                         Int?
+  Sh_stats_gca               Int?
+  Fld                        Int?
+  Def                        Int?
+  GCA                        Int?
+  GCAs                       Float?
+  Rk_stats_defense           Int?
+  Nation_stats_defense       String? @db.VarChar(50)
+  Pos_stats_defense          String? @db.VarChar(50)
+  Comp_stats_defense         String? @db.VarChar(50)
+  Age_stats_defense          Int?
+  Born_stats_defense         Int?
+  s_stats_defense            Float?
+  Tkl                        Int?
+  TklW                       Int?
+  Def_3rd                    Int?
+  Mid_3rd                    Int?
+  Att_3rd                    Int?
+  Att_stats_defense          Int?
+  Tkl_                       Float?
+  Lost                       Int?
+  Blocks_stats_defense       Int?
+  Sh_stats_defense           Int?
+  Pass                       Int?
+  Int                        Int?
+  TklplusInt                 Int?
+  Clr                        Int?
+  Err                        Int?
+  Rk_stats_possession        Int?
+  Nation_stats_possession    String? @db.VarChar(50)
+  Pos_stats_possession       String? @db.VarChar(50)
+  Comp_stats_possession      String? @db.VarChar(50)
+  Age_stats_possession       Int?
+  Born_stats_possession      Int?
+  s_stats_possession         Float?
+  Touches                    Int?
+  Def_Pen                    Int?
+  Def_3rd_stats_possession   Int?
+  Mid_3rd_stats_possession   Int?
+  Att_3rd_stats_possession   Int?
+  Att_Pen                    Int?
+  Live_stats_possession      Int?
+  Att_stats_possession       Int?
+  Succ                       Int?
+  Succ_                      Float?
+  Tkld                       Int?
+  Tkld_                      Float?
+  Carries                    Int?
+  TotDist_stats_possession   Int?
+  PrgDist_stats_possession   Int?
+  PrgC_stats_possession      Int?
+  onethree_stats_possession  Int?
+  CPA                        Int?
+  Mis                        Int?
+  Dis                        Int?
+  Rec                        Int?
+  PrgR_stats_possession      Int?
+  Rk_stats_playing_time      Int?
+  Nation_stats_playing_time  String? @db.VarChar(50)
+  Pos_stats_playing_time     String? @db.VarChar(50)
+  Comp_stats_playing_time    String? @db.VarChar(50)
+  Age_stats_playing_time     Int?
+  Born_stats_playing_time    Int?
+  MP_stats_playing_time      Int?
+  Min_stats_playing_time     Int?
+  MndivideMP                 Int?
+  Min_                       Float?
+  s_stats_playing_time       Float?
+  Starts_stats_playing_time  Int?
+  Mn_Start                   Int?
+  Compl                      Int?
+  Subs                       Int?
+  Mn_Sub                     Int?
+  unSub                      Int?
+  PPM                        Float?
+  onG                        Int?
+  onGA                       Int?
+  plus_minus                 Int?
+  plus_minuss                Float?
+  On_Off                     Float?
+  onxG                       Float?
+  onxGA                      Float?
+  xGplus_minus               Float?
+  xGplus_minuss              Float?
+  Rk_stats_misc              Int?
+  Nation_stats_misc          String? @db.VarChar(50)
+  Pos_stats_misc             String? @db.VarChar(50)
+  Comp_stats_misc            String? @db.VarChar(50)
+  Age_stats_misc             Int?
+  Born_stats_misc            Int?
+  s_stats_misc               Float?
+  CrdY_stats_misc            Int?
+  CrdR_stats_misc            Int?
+  twoCrdY                    Int?
+  Fls                        Int?
+  Fld_stats_misc             Int?
+  Off_stats_misc             Int?
+  Crs_stats_misc             Int?
+  Int_stats_misc             Int?
+  TklW_stats_misc            Int?
+  PKwon                      Int?
+  PKcon                      Int?
+  OG                         Int?
+  Recov                      Int?
+  Won                        Int?
+  Lost_stats_misc            Int?
+  Won_                       Float?
+}
