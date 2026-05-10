@@ -44,7 +44,7 @@ router.get("/", async (req, res) => {
         photo: photoMap[player.id] || "/images/default-player.jpg",
 
         stats: {
-          appearances: threepData?.MP || player.players_raw_stats_clips_count || 0,
+          appearances: threepData?.MP || 0,
           goals: threepData?.Gls || 0,
           assists: threepData?.Ast || 0,
           minutesPlayed: threepData?.Min || 0,
@@ -60,13 +60,9 @@ router.get("/", async (req, res) => {
           agility: Math.min(Math.round((player.players_raw_stats_max_acceleration || 0) * 20), 99),
           balance: Math.min(Math.round(player.players_raw_stats_stamina_percentage || 0), 99),
           jumping: Math.min(Math.round((player.players_raw_stats_jump_count || 0) / 3), 99),
+          total: Math.min(Math.round((player.players_raw_stats_total_distance_m || 0) / 1000),),
+          maxspeed: Math.min(Math.round((player.players_raw_stats_max_speed_kmh || 0)),),
 
-          shooting: 60, finishing: 60, longShots: 60, volleys: 60, penalties: 60,
-          dribbling: 70, ballControl: 70, firstTouch: 70, technique: 70,
-          passing: 70, shortPassing: 70, longPassing: 70, crossing: 70, freeKicks: 70, curve: 70,
-          defending: 60, interceptions: 60, tacklingStanding: 60, tacklingSliding: 60, heading: 70,
-          positioning: 70, vision: 70, composure: 70, reactions: 70,
-          strength: 60, gkDiving: 10, gkHandling: 10, gkKicking: 10, gkPositioning: 10, gkReflexes: 10,
         },
 
         aiAnalysis: {
@@ -76,7 +72,7 @@ router.get("/", async (req, res) => {
             player.players_attributes_stamina! > 150 ? "Elite Endurance" : "Moderate Stamina",
             player.players_raw_stats_max_speed_kmh! > 30 ? "High Sprint Speed" : "Average Sprint Ability",
           ],
-          marketValue: Math.round(overall * 100000),
+          marketValue: Math.round(32 * 1000000),
           xgboostPosition: predictionData?.xgboost_position,
           probabilities: predictionData?.top_probabilities,
         },
