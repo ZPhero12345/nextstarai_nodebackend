@@ -343,3 +343,11 @@ model players_datathreep_new {
   Lost_stats_misc            Int?
   Won_                       Float?
 }
+
+model output_model {
+  id                Int      @id @default(autoincrement())
+  player            String?  @db.VarChar(255)
+  xgboost_position  String?  @db.VarChar(255)
+  top_probabilities String?  @db.Text
+  created_at        DateTime @default(now()) @db.Timestamp(0)
+}

@@ -15,12 +15,16 @@ router.get("/", async (req, res) => {
     const merged = await prisma.merged_players_attributes_new.findMany();
     const threep = await prisma.players_datathreep_new.findMany();
     
-    const threepMap = new Map(threep.map((p) => [p.id, p]));
-
+    // Fetch predictions from output_model (using raw query due to prisma generate issues)
+    const predictions: any[] = await prisma.$queryRawUnsafe('SELECT * FROM output_model ORDER BY created_at DESC');
     
+    const threepMap = new Map(threep.map((p) => [p.id, p]));
+    const predictionMap = new Map(predictions.map((p) => [p.player, p]));
 
     const formattedPlayers = merged.map((player) => {
       const threepData = threepMap.get(player.id); // ✅ เชื่อมด้วย id
+      const playerName = threepData?.Player || player.players || "Unknown Player";
+      const predictionData = predictionMap.get(playerName);
 
       const overall =
         (
@@ -73,6 +77,8 @@ router.get("/", async (req, res) => {
             player.players_raw_stats_max_speed_kmh! > 30 ? "High Sprint Speed" : "Average Sprint Ability",
           ],
           marketValue: Math.round(overall * 100000),
+          xgboostPosition: predictionData?.xgboost_position,
+          probabilities: predictionData?.top_probabilities,
         },
       };
     });
